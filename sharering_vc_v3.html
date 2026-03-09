@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShareRing VC Issuance — System Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sr-blue:   #003087;
+  --sr-navy:   #001F5B;
+  --sr-lt:     #2F6CC4;
+  --sr-light:  #E8F0FB;
+  --sr-b100:   #D6E4FF;
+  --bg:        #F2F5FB;
+  --white:     #FFFFFF;
+  --surface:   #FFFFFF;
+  --surface2:  #F0F3F9;
+  --border:    #DDE3EF;
+  --border2:   #C8D0E4;
+  --text:      #0D1A36;
+  --text2:     #3A4A6B;
+  --muted:     #7A8AAA;
+  --success:   #0D7A4E;
+  --success-bg:#E6F5EE;
+  --warn:      #B45309;
+  --warn-bg:   #FEF3C7;
+  --r:         12px;
+  --phone-w:   300px;
+  --phone-h:   630px;
+  --shadow:    0 2px 16px rgba(0,30,90,.10);
+  --shadow-lg: 0 8px 40px rgba(0,30,90,.14);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Prompt', sans-serif;
+  min-height: 100vh;
+  padding: 48px 32px 100px;
+}
+
+/* ── Page header ── */
+.page-header {
+  display: flex; align-items: center; gap: 18px;
+  margin-bottom: 52px;
+}
+.sr-logo {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--sr-navy); border-radius: 14px;
+  padding: 10px 16px; gap: 2px; box-shadow: var(--shadow);
+}
+.sr-logo .top { display: flex; align-items: center; gap: 2px; }
+.sr-logo .w1  { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: .02em; }
+.sr-logo .w2  { font-size: 16px; font-weight: 700; color: var(--sr-b100); }
+.sr-logo .sub { font-size: 8px; color: rgba(255,255,255,.45); letter-spacing: .15em; font-family: 'IBM Plex Mono', monospace; }
+.page-title { flex: 1; }
+.page-title h1 { font-size: 21px; font-weight: 700; color: var(--sr-navy); }
+.page-title p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tag-pill {
+  font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+  padding: 4px 10px; border-radius: 20px;
+  background: var(--sr-light); color: var(--sr-blue);
+  border: 1px solid #c0d0ee; white-space: nowrap;
+}
+
+/* ── Flow section ── */
+.flow-section { margin-bottom: 64px; }
+.flow-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 24px; padding-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+}
+.flow-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--sr-blue); color: #fff;
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,48,135,.3);
+}
+.flow-header h2 { font-size: 15px; font-weight: 600; color: var(--sr-navy); }
+.flow-header p  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+/* ── Phone row ── */
+.phones-row {
+  display: flex; gap: 16px; align-items: flex-start;
+  overflow-x: auto; padding-bottom: 12px;
+}
+.phones-row::-webkit-scrollbar { height: 4px; }
+.phones-row::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.arrow {
+  flex-shrink: 0; color: var(--sr-blue); font-size: 18px;
+  margin-top: 275px; opacity: .45; width: 24px; text-align: center;
+}
+
+/* ── Phone shell ── */
+.phone-wrap { flex-shrink: 0; }
+.phone-cap {
+  font-size: 10px; color: var(--muted); text-align: center;
+  margin-top: 8px; font-family: 'IBM Plex Mono', monospace;
+}
+.phone {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  background: var(--white);
+  border-radius: 32px;
+  border: 1.5px solid #C8D3EA;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 0 0 5px #E8EDF6, var(--shadow-lg);
+}
+/* Dynamic Island */
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 88px; height: 26px;
+  background: #0a0e18;
+  border-radius: 0 0 18px 18px;
+  z-index: 20;
+}
+
+/* status bar */
+.sbar {
+  height: 36px; padding: 0 18px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding-bottom: 4px; flex-shrink: 0;
+  font-size: 9px; color: var(--text2);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.sbar.inv { color: rgba(255,255,255,.75); }
+
+/* top app bar */
+.app-bar {
+  height: 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+.app-bar-logo { display: flex; align-items: center; gap: 5px; }
+.abl-w1 { font-size: 12px; font-weight: 700; color: var(--sr-navy); }
+.abl-w2 { font-size: 12px; font-weight: 700; color: var(--sr-blue); }
+
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--text2); flex-shrink: 0;
+}
+.back-btn {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--sr-blue); font-weight: 500;
+}
+
+/* scroll body */
+.pbody { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+/* nav bar */
+.nbar {
+  height: 54px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-around;
+  flex-shrink: 0; background: var(--white);
+}
+.ni { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: var(--muted); }
+.ni.on { color: var(--sr-blue); }
+.ni .ico { font-size: 17px; }
+
+/* ── Blue header bar ── */
+.blue-hdr {
+  background: var(--sr-blue);
+  padding: 10px 14px 14px;
+  flex-shrink: 0; color: #fff;
+}
+.blue-hdr .bh-back { font-size: 11px; color: rgba(255,255,255,.65); margin-bottom: 5px; display: flex; align-items: center; gap: 3px; }
+.blue-hdr .bh-title { font-size: 17px; font-weight: 700; }
+.blue-hdr .bh-sub { font-size: 10px; color: var(--sr-b100); margin-top: 2px; }
+.blue-hdr .bh-issuer {
+  display: flex; align-items: center; gap: 9px;
+  background: rgba(255,255,255,.1); border-radius: 10px;
+  padding: 9px 12px; margin-top: 10px;
+}
+.issuer-logo-box {
+  width: 38px; height: 38px; border-radius: 9px;
+  background: rgba(255,255,255,.15);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 700; color: rgba(255,255,255,.9); line-height: 1.3;
+  border: 1px solid rgba(255,255,255,.2); flex-shrink: 0; text-align: center;
+}
+
+/* ── Common components ── */
+.sec-label {
+  font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+  color: var(--muted); letter-spacing: .08em; text-transform: uppercase;
+  padding: 10px 14px 5px;
+}
+
+.card {
+  margin: 0 10px 8px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 9px 14px; border-radius: 9px;
+  font-size: 11px; font-weight: 600; font-family: 'Prompt', sans-serif;
+  cursor: pointer; border: none;
+}
+.btn-blue    { background: var(--sr-blue); color: #fff; }
+.btn-outline { background: transparent; color: var(--sr-blue); border: 1.5px solid var(--sr-blue); }
+.btn-ghost   { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-sm  { padding: 5px 10px; font-size: 10px; border-radius: 7px; }
+.btn-xs  { padding: 3px 8px; font-size: 10px; border-radius: 6px; }
+.btn-success { background: var(--success-bg); color: var(--success); border: 1px solid #a8dcc0; }
+.btn-red     { background: #FEE8EB; color: #c0021b; border: 1px solid #f5bcc4; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 20px;
+  font-size: 9px; font-weight: 600; font-family: 'IBM Plex Mono', monospace;
+}
+.b-blue   { background: var(--sr-light); color: var(--sr-blue); border: 1px solid #c0d0ee; }
+.b-green  { background: var(--success-bg); color: var(--success); border: 1px solid #a8dcc0; }
+.b-orange { background: var(--warn-bg); color: var(--warn); border: 1px solid #fcd89a; }
+.b-gray   { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+.b-red    { background: #FEE8EB; color: #c0021b; border: 1px solid #f5bcc4; }
+
+.divider { height: 1px; background: var(--border); margin: 5px 0; }
+
+/* progress stepper */
+.stepper { display: flex; align-items: center; padding: 10px 14px 6px; gap: 0; }
+.step { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; position: relative; }
+.step:not(:last-child)::after {
+  content: ''; position: absolute; top: 9px; left: 50%; width: 100%; height: 1.5px;
+  background: var(--border); z-index: 0;
+}
+.step.done:not(:last-child)::after { background: var(--success); }
+.step.act:not(:last-child)::after  { background: var(--border); }
+.sdot {
+  width: 19px; height: 19px; border-radius: 50%;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-family: 'IBM Plex Mono', monospace;
+  position: relative; z-index: 1; color: var(--muted);
+}
+.step.done .sdot { background: var(--success); border-color: var(--success); color: #fff; }
+.step.act  .sdot { background: var(--sr-blue); border-color: var(--sr-blue); color: #fff; }
+.slbl { font-size: 8px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
+.step.act  .slbl { color: var(--sr-blue); font-weight: 600; }
+.step.done .slbl { color: var(--success); }
+
+/* camera frame */
+.cam-frame {
+  margin: 6px 10px; height: 165px;
+  background: #0A0E1A; border-radius: var(--r);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.corner { position: absolute; width: 18px; height: 18px; border-color: #00E5A0; border-style: solid; }
+.tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+.scan-line {
+  position: absolute; width: 78%; height: 1.5px;
+  background: linear-gradient(90deg, transparent, #00E5A0, transparent);
+  left: 11%; animation: scan 2s ease-in-out infinite;
+}
+@keyframes scan { 0%,100%{top:20%;opacity:1} 50%{top:78%;opacity:.7} }
+
+/* OCR rows */
+.ocr-row { display: flex; justify-content: space-between; padding: 5px 0; }
+.ocr-k { font-size: 10px; color: var(--muted); }
+.ocr-v { font-size: 11px; font-weight: 500; color: var(--text); }
+
+/* consent doc row */
+.cdoc {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px; border-radius: 7px;
+  background: var(--surface2); margin-bottom: 5px;
+  font-size: 10px; color: var(--text2);
+}
+
+/* status chip */
+.schip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border-radius: 9px; margin: 0 10px 7px;
+}
+.schip.ok  { background: var(--success-bg); border: 1px solid #a8dcc0; }
+.schip.pnd { background: var(--warn-bg);    border: 1px solid #fcd89a; }
+.sdot2 { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.sdot2.g { background: var(--success); box-shadow: 0 0 5px rgba(13,122,78,.5); }
+.sdot2.o { background: var(--warn); }
+
+/* progress bar */
+.pbar-wrap {
+  margin: 6px 10px 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 9px 12px;
+}
+.pbar-track { height: 5px; background: var(--border); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+.pbar-fill  { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--sr-blue), var(--sr-lt)); }
+
+/* modal overlay */
+.modal-overlay {
+  position: absolute; inset: 0;
+  background: rgba(10,20,50,.55);
+  display: flex; align-items: flex-end; z-index: 50;
+}
+.modal-sheet {
+  width: 100%; background: var(--white);
+  border-radius: 20px 20px 0 0;
+  padding: 16px 14px 18px;
+  border-top: 3px solid var(--sr-blue);
+}
+.modal-handle { width: 32px; height: 3.5px; background: var(--border2); border-radius: 2px; margin: 0 auto 13px; }
+
+/* VC card */
+.vc-card {
+  margin: 0 10px 8px;
+  background: linear-gradient(135deg, var(--sr-navy) 0%, var(--sr-blue) 60%, #1565C0 100%);
+  border-radius: 12px; padding: 14px 14px 12px; color: #fff;
+  position: relative; overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,48,135,.3);
+}
+.vc-card::before { content:''; position:absolute; right:-14px; top:-14px; width:70px; height:70px; border-radius:50%; background:rgba(255,255,255,.06); }
+.vc-card::after  { content:''; position:absolute; right:12px; bottom:-20px; width:55px; height:55px; border-radius:50%; background:rgba(255,255,255,.04); }
+.vc-type  { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,.55); margin-bottom: 8px; }
+.vc-name  { font-size: 14px; font-weight: 700; color: #fff; }
+.vc-sub   { font-size: 10px; color: rgba(255,255,255,.6); margin-bottom: 10px; }
+.vc-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.vcf-l    { font-size: 8px; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.45); }
+.vcf-v    { font-size: 11px; font-weight: 600; color: #fff; margin-top: 1px; }
+.vc-id    { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: rgba(255,255,255,.7); margin-top: 10px; }
+
+/* notify strip */
+.notify-strip {
+  margin: 4px 10px 7px;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--success-bg); border: 1px solid #a8dcc0;
+  border-radius: 9px; padding: 8px 12px;
+}
+.ns-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 5px rgba(13,122,78,.5); flex-shrink: 0; }
+
+/* spinner */
+.spin {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 3px solid var(--sr-light); border-top-color: var(--sr-blue);
+  animation: spinner 1s linear infinite; margin: 8px auto;
+}
+@keyframes spinner { to { transform: rotate(360deg); } }
+
+/* ── ID card preview (in web portal) ── */
+.id-card-preview {
+  background: linear-gradient(135deg, var(--sr-navy) 0%, var(--sr-blue) 60%, #1565C0 100%);
+  border-radius: 10px; padding: 14px; color: #fff; position: relative; overflow: hidden;
+}
+.id-card-preview::before { content:''; position:absolute; right:-10px; top:-10px; width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.05); }
+.id-flag { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: rgba(255,255,255,.5); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.id-name { font-size: 13px; font-weight: 700; }
+.id-name-th { font-size: 10px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+.id-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.id-fl    { font-size: 7px; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.45); }
+.id-fv    { font-size: 10px; font-weight: 600; margin-top: 1px; }
+.id-num   { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,.8); margin-top: 10px; }
+
+/* ── Web portal ── */
+.portal-wrap { flex-shrink: 0; }
+.portal-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 8px; letter-spacing: .06em; }
+.portal {
+  background: var(--white); border: 1.5px solid var(--border);
+  border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-lg);
+}
+.portal-chrome {
+  height: 38px; background: #F0F3FA; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 14px; gap: 7px;
+}
+.pdot { width: 10px; height: 10px; border-radius: 50%; }
+.purl {
+  flex: 1; margin: 0 10px; background: var(--white); border: 1px solid var(--border);
+  border-radius: 6px; height: 22px; display: flex; align-items: center; padding: 0 9px;
+  font-size: 10px; color: var(--muted); font-family: 'IBM Plex Mono', monospace;
+}
+.portal-body { display: flex; height: 420px; }
+.portal-sidebar {
+  width: 178px; border-right: 1px solid var(--border);
+  background: #FAFBFF; padding: 14px 0;
+}
+.pnav-brand { padding: 0 14px 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.pnav-brand .brand-name { font-size: 12px; font-weight: 700; color: var(--sr-navy); }
+.pnav-brand .brand-sub  { font-size: 9px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+.pni { padding: 7px 14px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.pni.on { color: var(--sr-blue); background: var(--sr-light); font-weight: 600; border-right: 2.5px solid var(--sr-blue); }
+.pni-sub { padding: 5px 14px 5px 30px; font-size: 10px; color: var(--muted); }
+.pni-sub.on { color: var(--sr-blue); }
+.portal-main { flex: 1; padding: 16px; overflow: auto; }
+.p-section-title { font-size: 13px; font-weight: 700; color: var(--sr-navy); margin-bottom: 3px; }
+.p-section-sub   { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+
+/* portal stat grid */
+.p-stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; margin-bottom: 13px; }
+.p-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; }
+.p-stat .ps-lbl { font-size: 9px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
+.p-stat .ps-val { font-size: 18px; font-weight: 700; color: var(--text); }
+.p-stat .ps-chg { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+/* portal table */
+.ptable { width: 100%; border-collapse: collapse; font-size: 11px; }
+.ptable thead tr { background: var(--surface2); }
+.ptable th { padding: 7px 10px; text-align: left; font-size: 9px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; white-space: nowrap; }
+.ptable td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.ptable tbody tr:hover { background: #F5F8FF; }
+.ptable tbody tr:last-child td { border-bottom: none; }
+.req-cell { display: flex; align-items: center; gap: 7px; }
+.req-av { width: 26px; height: 26px; border-radius: 7px; background: var(--sr-light); color: var(--sr-blue); font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* portal detail */
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+.pcard { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px; }
+.pcard .plabel { font-size: 9px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
+.pcard .pval   { font-size: 12px; font-weight: 600; color: var(--text); }
+.pdoc-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px;
+  background: var(--white); border: 1px solid var(--border);
+  margin-bottom: 5px; box-shadow: 0 1px 3px rgba(0,30,90,.05);
+}
+.pdoc-name { font-size: 11px; flex: 1; color: var(--text); }
+.pdoc-date { font-size: 9px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+/* upload drop zone */
+.upload-box {
+  margin: 0 10px 8px;
+  border: 1.5px dashed var(--sr-blue);
+  border-radius: var(--r); padding: 16px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: #F5F8FF;
+}
+.upload-box .u-ico { font-size: 24px; }
+.upload-box .u-lbl { font-size: 12px; font-weight: 500; color: var(--sr-navy); }
+.upload-box .u-sub { font-size: 10px; color: var(--muted); text-align: center; }
+
+/* verify/reject toggle */
+.vr-row { display: flex; gap: 7px; margin-bottom: 9px; }
+.vr-opt {
+  flex: 1; border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 10px 8px; text-align: center; cursor: pointer; background: var(--white);
+}
+.vr-opt.v.sel { border-color: #a8dcc0; background: var(--success-bg); }
+.vr-opt.r.sel { border-color: #f5bcc4; background: #FEE8EB; }
+.vr-opt-ico   { font-size: 18px; margin-bottom: 3px; }
+.vr-opt-lbl   { font-size: 11px; font-weight: 700; }
+.vr-opt-sub   { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+/* timeline */
+.tl { padding: 2px 0; }
+.tl-item { display: flex; gap: 9px; padding-bottom: 12px; position: relative; }
+.tl-item:not(:last-child)::before { content:''; position:absolute; left:9px; top:21px; bottom:0; width:1.5px; background:var(--border); }
+.tl-dot { width:19px; height:19px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:9px; margin-top:2px; }
+.tl-dot.done  { background:var(--success-bg); color:var(--success); border:1.5px solid #a8dcc0; }
+.tl-dot.active{ background:var(--sr-light); color:var(--sr-blue); border:1.5px solid #c0d0ee; }
+.tl-dot.wait  { background:var(--surface2); color:var(--muted); border:1.5px solid var(--border); }
+.tl-ttl  { font-size:11px; font-weight:600; color:var(--text); }
+.tl-time { font-size:9px; color:var(--muted); margin-top:1px; font-family:'IBM Plex Mono',monospace; }
+.tl-desc { font-size:10px; color:var(--text2); margin-top:3px; }
+
+/* portal meta row */
+.meta-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:11px; }
+.meta-row:last-child { border-bottom:none; }
+.meta-l { color:var(--muted); }
+.meta-v { font-weight:600; color:var(--text); }
+
+/* sr accent stripe */
+.sr-stripe {
+  height: 3px;
+  background: linear-gradient(90deg, var(--sr-navy) 0%, var(--sr-blue) 50%, var(--sr-lt) 100%);
+  flex-shrink: 0;
+}
+
+/* section connector */
+.flow-connector { display:flex; align-items:center; gap:12px; margin:0 0 24px; }
+.flow-connector-line { flex:1; height:1px; background:var(--border); }
+.flow-connector-lbl { font-size:10px; font-family:'IBM Plex Mono',monospace; color:var(--muted); white-space:nowrap; background:var(--bg); padding:0 10px; }
+
+/* notes textarea */
+.notes-ta {
+  width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:9px;
+  font-size:11px; font-family:'Prompt',sans-serif; resize:vertical; min-height:60px;
+  color:var(--text); outline:none; background:var(--surface2); margin-top:8px;
+}
+.notes-ta:focus { border-color: var(--sr-lt); }
+
+/* summary legend */
+.summary-legend {
+  max-width:820px; margin:0 auto;
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:16px; overflow:hidden; box-shadow:var(--shadow);
+}
+</style>
+</head>
+<body>
+
+<!-- ══ Page Header ══ -->
+<div class="page-header">
+  <div class="sr-logo">
+    <div class="top">
+      <span class="w1">Share</span><span class="w2">Ring</span>
+    </div>
+    <span class="sub">VC PLATFORM</span>
+  </div>
+  <div class="page-title">
+    <h1>Verifiable Credential Issuance — System Wireframe</h1>
+    <p>ShareRing VC · OCR · Consent Flow · Issuer Web Portal</p>
+  </div>
+  <span class="tag-pill">Generic Model</span>
+  <span class="tag-pill">v1.0</span>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     FLOW A — Me Modules / Select Issuer
+══════════════════════════════════════ -->
+<div class="flow-section">
+  <div class="flow-header">
+    <div class="flow-num">A</div>
+    <div>
+      <h2>Me Modules — Select Issuer</h2>
+      <p>User browses available Issuers · Selects to activate · Issuer module card with logo placeholder</p>
+    </div>
+  </div>
+  <div class="phones-row">
+
+    <!-- A1: Home / Me Modules list -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar"><span>10:58</span><span>●●●● ▲</span></div>
+        <div class="app-bar">
+          <div class="app-bar-logo">
+            <span class="abl-w1">Share</span><span class="abl-w2">Ring</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <div class="icon-btn">☰</div>
+            <div class="icon-btn">⊞</div>
+          </div>
+        </div>
+        <div class="pbody" style="overflow-y:auto">
+          <!-- title row -->
+          <div style="padding:10px 14px 4px">
+            <div style="font-size:14px;font-weight:700;color:var(--sr-navy)">Me Modules</div>
+            <div style="font-size:10px;color:var(--muted)">เลือก Issuer ที่ต้องการ</div>
+          </div>
+          <!-- search -->
+          <div style="padding:4px 10px 6px">
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;height:28px;display:flex;align-items:center;padding:0 10px;font-size:10px;color:var(--muted)">🔍 Search modules…</div>
+          </div>
+          <div class="sec-label">Available Issuers</div>
+          <!-- inactive issuer -->
+          <div class="card" style="display:flex;align-items:center;gap:9px">
+            <div style="width:40px;height:40px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🏢</div>
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:600;color:var(--text)">Partner B</div>
+              <div style="font-size:10px;color:var(--muted)">บริการการเงิน</div>
+            </div>
+            <span style="font-size:11px;font-weight:600;color:var(--sr-lt)">เปิด</span>
+          </div>
+          <!-- FEATURED issuer -->
+          <div class="card" style="border:2px solid var(--sr-blue);padding:12px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <!-- Issuer logo placeholder -->
+              <div class="issuer-logo-box" style="width:42px;height:42px">
+                <span style="font-size:7px;opacity:.7">ISSUER</span>
+                <span style="font-size:8px;font-weight:800">LOGO</span>
+              </div>
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="font-size:13px;font-weight:700;color:var(--sr-navy)">Issuer Name</span>
+                  <span class="badge b-orange">แนะนำ</span>
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-top:1px">รับบัตร Issuer Card Type A</div>
+              </div>
+            </div>
+            <button class="btn btn-blue" style="width:100%;font-size:12px">เปิดใช้งาน ›</button>
+          </div>
+          <!-- inactive issuer -->
+          <div class="card" style="display:flex;align-items:center;gap:9px;opacity:.6">
+            <div style="width:40px;height:40px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🏥</div>
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:600;color:var(--text)">Partner D</div>
+              <div style="font-size:10px;color:var(--muted)">บริการสุขภาพ</div>
+            </div>
+            <span class="badge b-gray">ปิด</span>
+          </div>
+          <div style="padding:6px 14px;font-size:9px;color:var(--muted);text-align:center;font-family:'IBM Plex Mono',monospace">Partner list จาก ShareRing Engine</div>
+        </div>
+        <div class="nbar">
+          <div class="ni"><span class="ico">🏠</span>Vault</div>
+          <div class="ni on"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">A1 · Me Modules</div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <!-- A2: Consent screen -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar inv" style="background:var(--sr-blue)"><span style="color:rgba(255,255,255,.8)">10:59</span><span style="color:rgba(255,255,255,.7)">●●●● ▲</span></div>
+        <div class="blue-hdr">
+          <div class="bh-back">← กลับ</div>
+          <div class="bh-title">ยืนยันตัวตน</div>
+          <div class="bh-issuer">
+            <div class="issuer-logo-box">
+              <span style="font-size:7px;opacity:.6">ISSUER</span>
+              <span style="font-size:7px;font-weight:800">LOGO</span>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:#fff">Issuer Name</div>
+              <div style="font-size:9px;color:var(--sr-b100);margin-top:1px">ต้องการข้อมูลต่อไปนี้</div>
+            </div>
+          </div>
+        </div>
+        <div class="pbody" style="overflow-y:auto;padding:10px 0 0">
+          <div class="sec-label">ข้อมูลที่จะแชร์</div>
+          <div style="padding:0 10px">
+            <div class="cdoc">
+              <div style="width:16px;height:16px;border-radius:4px;background:var(--sr-blue);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0">✓</div>
+              <span style="flex:1">ชื่อ-นามสกุล (Name)</span>
+              <span style="font-size:9px;color:var(--muted)">จากบัตรประชาชน</span>
+            </div>
+            <div class="cdoc">
+              <div style="width:16px;height:16px;border-radius:4px;background:var(--sr-blue);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0">✓</div>
+              <span style="flex:1">วันเดือนปีเกิด (DOB)</span>
+              <span style="font-size:9px;color:var(--muted)">จากบัตรประชาชน</span>
+            </div>
+            <div class="cdoc">
+              <div style="width:16px;height:16px;border-radius:4px;background:var(--sr-blue);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0">✓</div>
+              <span style="flex:1">เลขบัตรประชาชน</span>
+              <span style="font-size:9px;color:var(--muted)">13 หลัก</span>
+            </div>
+            <div class="cdoc" style="opacity:.5">
+              <div style="width:16px;height:16px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);flex-shrink:0"></div>
+              <span style="flex:1;color:var(--muted)">เบอร์โทรศัพท์ (ไม่บังคับ)</span>
+            </div>
+          </div>
+          <div style="margin:6px 10px;background:#F5F8FF;border:1px solid #c0d0ee;border-radius:9px;padding:8px 11px;display:flex;gap:7px;align-items:flex-start">
+            <span style="font-size:13px;flex-shrink:0">🔒</span>
+            <span style="font-size:10px;color:var(--text2)">ข้อมูลจะถูกส่งให้ Issuer เพื่อยืนยันตัวตนเท่านั้น ShareRing ไม่เก็บข้อมูลของคุณ</span>
+          </div>
+          <div style="font-size:9px;color:var(--muted);text-align:center;padding:2px 14px 6px;font-family:'IBM Plex Mono',monospace">
+            One-time consent · Consent ID: SHR-#c2a9f
+          </div>
+          <div style="display:flex;gap:7px;padding:4px 10px 10px">
+            <button class="btn btn-ghost btn-sm" style="flex:1">ยกเลิก</button>
+            <button class="btn btn-blue btn-sm" style="flex:2">ยินยอม & ถัดไป →</button>
+          </div>
+        </div>
+        <div class="nbar">
+          <div class="ni"><span class="ico">🏠</span>Vault</div>
+          <div class="ni on"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">A2 · Consent Request</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     FLOW B — ID Card Scan + OCR
+══════════════════════════════════════ -->
+<div class="flow-section">
+  <div class="flow-header">
+    <div class="flow-num">B</div>
+    <div>
+      <h2>ID Card Scan & ShareRing OCR</h2>
+      <p>User scans Thai National ID · ShareRing OCR extracts data · User confirms extracted fields</p>
+    </div>
+  </div>
+  <div class="phones-row">
+
+    <!-- B1: Camera scan -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar"><span>11:00</span><span>●●●● ▲</span></div>
+        <div class="app-bar">
+          <div class="back-btn">‹ Back</div>
+          <span style="font-size:12px;font-weight:600;color:var(--sr-navy)">สแกนบัตรประชาชน</span>
+          <div style="width:44px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stepper">
+            <div class="step act"><div class="sdot">1</div><div class="slbl">Scan</div></div>
+            <div class="step"><div class="sdot">2</div><div class="slbl">OCR</div></div>
+            <div class="step"><div class="sdot">3</div><div class="slbl">Confirm</div></div>
+            <div class="step"><div class="sdot">4</div><div class="slbl">Submit</div></div>
+          </div>
+          <div style="text-align:center;padding:4px 14px 2px">
+            <div style="font-size:11px;font-weight:600;color:var(--sr-navy)">วางบัตรให้อยู่ในกรอบ</div>
+            <div style="font-size:10px;color:var(--muted)">กล้อง OCR อัตโนมัติ · ไม่มีแสงสะท้อน</div>
+          </div>
+          <div class="cam-frame" style="height:185px">
+            <div style="position:absolute;inset:0;background:linear-gradient(135deg,#060a14,#0e1828)"></div>
+            <div style="position:absolute;width:80%;height:54%;border:1.5px solid rgba(255,255,255,.2);border-radius:7px;display:flex;align-items:center;justify-content:center">
+              <span style="font-size:10px;color:rgba(255,255,255,.4);font-family:'IBM Plex Mono',monospace">Place ID card here</span>
+            </div>
+            <div class="scan-line"></div>
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+          </div>
+          <div style="text-align:center;padding:6px 14px">
+            <div style="font-size:11px;color:var(--sr-blue);font-weight:500">Scanning…</div>
+            <div style="font-size:10px;color:var(--muted)">ถือนิ่ง · แสงเพียงพอ · บัตรราบเรียบ</div>
+          </div>
+          <div style="padding:0 10px">
+            <div style="background:var(--success-bg);border:1px solid #a8dcc0;border-radius:9px;padding:8px 12px;font-size:10px;color:var(--success)">
+              ✓ Both edges visible &nbsp;·&nbsp; ✓ Text clear &nbsp;·&nbsp; ✓ Card flat
+            </div>
+          </div>
+          <div style="padding:7px 10px 0">
+            <button class="btn btn-ghost" style="width:100%;font-size:10px">🖼️ Upload from Gallery instead</button>
+          </div>
+        </div>
+        <div class="nbar">
+          <div class="ni"><span class="ico">🏠</span>Vault</div>
+          <div class="ni on"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">B1 · Camera Scan</div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <!-- B2: OCR result -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar"><span>11:01</span><span>●●●● ▲</span></div>
+        <div class="app-bar">
+          <div class="back-btn">‹ Back</div>
+          <span style="font-size:12px;font-weight:600;color:var(--sr-navy)">Confirm Details</span>
+          <div style="width:44px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stepper">
+            <div class="step done"><div class="sdot">✓</div><div class="slbl">Scan</div></div>
+            <div class="step act"><div class="sdot">2</div><div class="slbl">OCR</div></div>
+            <div class="step"><div class="sdot">3</div><div class="slbl">Confirm</div></div>
+            <div class="step"><div class="sdot">4</div><div class="slbl">Submit</div></div>
+          </div>
+          <div style="padding:4px 10px 4px">
+            <div style="background:var(--success-bg);border:1px solid #a8dcc0;border-radius:9px;padding:8px 12px;display:flex;align-items:center;gap:8px">
+              <div style="width:40px;height:26px;background:#E0E8F4;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🪪</div>
+              <div>
+                <div style="font-size:10px;color:var(--muted)">ShareRing OCR · Processed</div>
+                <span class="badge b-green">✓ Data extracted</span>
+              </div>
+            </div>
+          </div>
+          <div class="sec-label">Extracted Information</div>
+          <div class="card" style="padding:10px 12px">
+            <div class="ocr-row"><span class="ocr-k">Full Name (TH)</span><span class="ocr-v">นาย สมชาย ใจดี</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">Full Name (EN)</span><span class="ocr-v">Mr. Somchai Jaidee</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">ID Number</span><span class="ocr-v" style="font-family:'IBM Plex Mono',monospace;font-size:10px">3 1005 XXXXX XX X</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">Date of Birth</span><span class="ocr-v">15 Jan 1992</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">Address</span><span class="ocr-v">Bangkok 10200</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">Expiry Date</span><span class="ocr-v">25 Jan 2032</span></div>
+          </div>
+          <div style="padding:4px 10px;display:flex;gap:7px">
+            <button class="btn btn-ghost btn-sm" style="flex:1">✎ Edit</button>
+            <button class="btn btn-blue btn-sm" style="flex:2">Confirm & Continue →</button>
+          </div>
+        </div>
+        <div class="nbar">
+          <div class="ni"><span class="ico">🏠</span>Vault</div>
+          <div class="ni on"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">B2 · OCR Confirm</div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <!-- B3: Confirm & Submit -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar"><span>11:02</span><span>●●●● ▲</span></div>
+        <div class="app-bar">
+          <div class="back-btn">‹ Back</div>
+          <span style="font-size:12px;font-weight:600;color:var(--sr-navy)">ยืนยันการส่งข้อมูล</span>
+          <div style="width:44px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stepper">
+            <div class="step done"><div class="sdot">✓</div><div class="slbl">Scan</div></div>
+            <div class="step done"><div class="sdot">✓</div><div class="slbl">OCR</div></div>
+            <div class="step act"><div class="sdot">3</div><div class="slbl">Confirm</div></div>
+            <div class="step"><div class="sdot">4</div><div class="slbl">Submit</div></div>
+          </div>
+          <!-- Destination -->
+          <div style="padding:6px 10px 4px">
+            <div style="background:var(--sr-light);border:1px solid #c0d0ee;border-radius:9px;padding:8px 12px;display:flex;align-items:center;gap:8px">
+              <div class="issuer-logo-box" style="width:34px;height:34px;background:var(--sr-blue)">
+                <span style="font-size:7px;color:rgba(255,255,255,.7)">ISSUER</span>
+              </div>
+              <div style="flex:1">
+                <div style="font-size:11px;font-weight:600;color:var(--sr-navy)">ส่งไปยัง: Issuer Name</div>
+                <div style="font-size:9px;color:var(--muted)">ผ่าน ShareRing Secure Channel 🔒</div>
+              </div>
+            </div>
+          </div>
+          <div class="sec-label">ข้อมูลที่จะส่ง</div>
+          <div class="card" style="padding:10px 12px">
+            <div class="ocr-row"><span class="ocr-k">Full Name</span><span class="ocr-v" style="font-size:10px">Mr. Somchai Jaidee (สมชาย ใจดี)</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">Date of Birth</span><span class="ocr-v">15 Jan 1992</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">ID Number</span><span class="ocr-v" style="font-family:'IBM Plex Mono',monospace;font-size:10px">3 1005 XXXXX XX X</span></div>
+            <div class="divider"></div>
+            <div class="ocr-row"><span class="ocr-k">Expiry</span><span class="ocr-v">25 Jan 2032</span></div>
+          </div>
+          <div style="margin:2px 10px;background:#F5F8FF;border:1px solid #c0d0ee;border-radius:9px;padding:8px 10px;font-size:10px;color:var(--text2);display:flex;gap:7px">
+            <span>ℹ️</span>
+            <span>เมื่อกด "ส่งคำขอ" Issuer Admin จะตรวจสอบและแจ้งผลผ่าน Notification</span>
+          </div>
+          <div style="padding:7px 10px 0">
+            <button class="btn btn-blue" style="width:100%">📤 ส่งคำขอ</button>
+          </div>
+        </div>
+        <div class="nbar">
+          <div class="ni"><span class="ico">🏠</span>Vault</div>
+          <div class="ni on"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">B3 · Confirm & Submit</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     FLOW C — Waiting & VC Received
+══════════════════════════════════════ -->
+<div class="flow-section">
+  <div class="flow-header">
+    <div class="flow-num">C</div>
+    <div>
+      <h2>Waiting for Issuer Approval → VC Received</h2>
+      <p>Request submitted · Issuer Admin reviews · Push notification · VC stored in ShareRing Wallet</p>
+    </div>
+  </div>
+  <div class="phones-row">
+
+    <!-- C1: Waiting -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar"><span>11:03</span><span>●●●● ▲</span></div>
+        <div class="app-bar">
+          <div class="app-bar-logo"><span class="abl-w1">Share</span><span class="abl-w2">Ring</span></div>
+          <div class="icon-btn">🔔</div>
+        </div>
+        <div class="pbody">
+          <div class="stepper">
+            <div class="step done"><div class="sdot">✓</div><div class="slbl">Scan</div></div>
+            <div class="step done"><div class="sdot">✓</div><div class="slbl">OCR</div></div>
+            <div class="step done"><div class="sdot">✓</div><div class="slbl">Confirm</div></div>
+            <div class="step act"><div class="sdot">4</div><div class="slbl">Submit</div></div>
+          </div>
+          <div style="padding:12px 14px;text-align:center">
+            <div class="spin"></div>
+            <div style="font-size:13px;font-weight:600;color:var(--sr-navy);margin-top:4px">กำลังรอการอนุมัติ</div>
+            <div style="font-size:10px;color:var(--muted)">Issuer Admin กำลังตรวจสอบข้อมูลของคุณ</div>
+          </div>
+          <div class="card" style="padding:10px 12px">
+            <div style="font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em">Request Progress</div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="color:var(--success)">✓</span><span style="color:var(--text2)">ส่งข้อมูลให้ Issuer แล้ว</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="color:var(--success)">✓</span><span style="color:var(--text2)">Issuer ได้รับคำขอแล้ว</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="color:var(--sr-blue)">◌</span><span style="color:var(--sr-blue);font-weight:500">รอ Issuer Admin ตรวจสอบ…</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px;opacity:.4"><span style="color:var(--muted)">○</span><span style="color:var(--muted)">ออก Verifiable Credential</span></div>
+            </div>
+          </div>
+          <div style="margin:2px 10px;background:#F5F8FF;border:1px solid #c0d0ee;border-radius:9px;padding:8px 10px;font-size:10px;color:var(--text2);display:flex;gap:7px">
+            <span>🔔</span>
+            <span>คุณจะได้รับ Push Notification เมื่อ Issuer อนุมัติคำขอ</span>
+          </div>
+          <div style="padding:6px 14px;font-size:10px;color:var(--muted);text-align:center;font-family:'IBM Plex Mono',monospace">
+            Request ID: REQ-2026-0247
+          </div>
+        </div>
+        <div class="nbar">
+          <div class="ni"><span class="ico">🏠</span>Vault</div>
+          <div class="ni on"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">C1 · Waiting for Approval</div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <!-- C2: Push notification -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div style="background:#0a0e1a;height:100%;display:flex;flex-direction:column">
+          <!-- lock screen bg -->
+          <div style="background:linear-gradient(160deg,#0a1628,#0d2150);flex:1;display:flex;flex-direction:column;padding:28px 14px 14px">
+            <!-- time -->
+            <div style="text-align:center;margin-bottom:20px">
+              <div style="font-size:48px;font-weight:300;color:#fff;font-family:'Prompt',sans-serif;line-height:1">14:30</div>
+              <div style="font-size:12px;color:rgba(255,255,255,.5)">Monday, 9 March 2026</div>
+            </div>
+            <!-- notification card -->
+            <div style="background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border-radius:16px;padding:13px 14px;border:1px solid rgba(255,255,255,.15)">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
+                <div style="width:30px;height:30px;border-radius:8px;background:var(--sr-blue);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🎉</div>
+                <div style="flex:1">
+                  <div style="font-size:11px;font-weight:700;color:#fff">ShareRing</div>
+                  <div style="font-size:9px;color:rgba(255,255,255,.5);font-family:'IBM Plex Mono',monospace">now</div>
+                </div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:3px">✅ คำขอได้รับการอนุมัติ!</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.7)">Issuer Card Type A ของคุณพร้อมแล้ว เปิดดูใน Wallet ได้เลย</div>
+            </div>
+            <div style="flex:1"></div>
+            <div style="text-align:center">
+              <div style="font-size:10px;color:rgba(255,255,255,.3)">Swipe up to unlock</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-cap">C2 · Push Notification</div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <!-- C3: VC Received in Wallet -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="sr-stripe"></div>
+        <div class="sbar inv" style="background:linear-gradient(135deg,var(--sr-navy),var(--sr-blue))"><span style="color:rgba(255,255,255,.8)">14:31</span><span style="color:rgba(255,255,255,.7)">●●●● ▲</span></div>
+        <!-- success banner -->
+        <div style="background:linear-gradient(135deg,var(--sr-navy) 0%,var(--sr-blue) 100%);padding:16px 14px 32px;text-align:center;color:#fff;flex-shrink:0">
+          <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.28);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px">🎉</div>
+          <div style="font-size:16px;font-weight:800">ได้รับบัตรแล้ว!</div>
+          <div style="font-size:10px;color:var(--sr-b100);margin-top:3px">Issuer Card Type A ถูกเพิ่มใน Wallet แล้ว</div>
+        </div>
+        <div class="pbody" style="overflow-y:auto">
+          <!-- VC card overlapping banner -->
+          <div style="margin:-20px 10px 8px;position:relative;z-index:2">
+            <div class="vc-card" style="margin:0">
+              <div class="vc-type">ShareRing Wallet · Verifiable Credential &nbsp;
+                <span style="background:var(--sr-lt);color:#fff;padding:2px 7px;border-radius:20px;font-size:8px">✓ VERIFIED</span>
+              </div>
+              <div class="vc-name">Issuer Card Type A</div>
+              <div class="vc-sub">Issuer Name</div>
+              <div class="vc-grid">
+                <div><div class="vcf-l">Holder</div><div class="vcf-v">Somchai Jaidee</div></div>
+                <div><div class="vcf-l">Issue Date</div><div class="vcf-v">09 Mar 2026</div></div>
+                <div><div class="vcf-l">Member ID</div><div class="vcf-v" style="font-family:'IBM Plex Mono',monospace;font-size:10px">ISS-2026-0042</div></div>
+                <div><div class="vcf-l">Status</div><div class="vcf-v" style="color:#4AE88A">Active</div></div>
+              </div>
+              <div class="vc-id">vc:sr:iss:a8f3…2d9c</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;padding:0 10px 6px">
+            <button class="btn btn-blue btn-sm" style="flex:1">📲 แสดงบัตร</button>
+            <button class="btn btn-outline btn-sm" style="flex:1">⊟ QR Code</button>
+          </div>
+          <div class="notify-strip">
+            <div class="ns-dot"></div>
+            <div style="flex:1">
+              <div style="font-size:11px;font-weight:600;color:var(--success)">VC Active in Wallet</div>
+              <div style="font-size:9px;color:var(--muted)">Issued by Issuer Name · 09 Mar 2026</div>
+            </div>
+            <span style="font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace">14:30</span>
+          </div>
+        </div>
+        <div class="nbar">
+          <div class="ni on"><span class="ico">🏠</span>Vault</div>
+          <div class="ni"><span class="ico">⊞</span>Modules</div>
+          <div class="ni"><span class="ico">⚙</span>Settings</div>
+        </div>
+      </div>
+      <div class="phone-cap">C3 · VC in Wallet ✓</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     FLOW D — Issuer Web Portal
+══════════════════════════════════════ -->
+<div class="flow-section">
+  <div class="flow-header">
+    <div class="flow-num">D</div>
+    <div>
+      <h2>Issuer Web Portal — Review & Approve</h2>
+      <p>Issuer Admin receives request list · Opens detail · Verifies ID card + info · Attaches documents · Approves or rejects</p>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- D1: Request List portal -->
+    <div class="portal-wrap" style="flex:1;min-width:520px">
+      <div class="portal-label">ISSUER WEB PORTAL · W1 — Request List</div>
+      <div class="portal">
+        <div class="portal-chrome">
+          <div class="pdot" style="background:#e84545"></div>
+          <div class="pdot" style="background:#f59e0b"></div>
+          <div class="pdot" style="background:#00c87a"></div>
+          <div class="purl">🔒 portal.sharering.com/issuer/requests</div>
+          <span style="font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap">Issuer Portal</span>
+        </div>
+        <div style="height:3px;background:linear-gradient(90deg,var(--sr-navy),var(--sr-blue) 60%,var(--sr-lt))"></div>
+        <div class="portal-body">
+          <div class="portal-sidebar">
+            <div class="pnav-brand">
+              <div class="brand-name">Issuer Portal</div>
+              <div class="brand-sub">ShareRing Platform</div>
+            </div>
+            <div class="pni">📊 Dashboard</div>
+            <div class="pni on">📋 VC Requests <span class="badge b-orange" style="margin-left:auto">12</span></div>
+            <div class="pni">✅ Approved</div>
+            <div class="pni">❌ Rejected</div>
+            <div class="pni">🗂 Issued VCs</div>
+            <div style="padding:8px 14px 4px;font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;border-top:1px solid var(--border);margin-top:6px">ADMIN</div>
+            <div class="pni">⚙ Settings</div>
+            <div class="pni">👤 Admins</div>
+          </div>
+          <div class="portal-main">
+            <div class="p-section-title">VC Requests</div>
+            <div class="p-section-sub">คำขอ Verifiable Credential ที่รอการอนุมัติ</div>
+            <!-- stats -->
+            <div class="p-stat-grid">
+              <div class="p-stat"><div class="ps-lbl">Pending</div><div class="ps-val" style="color:#c2410c">12</div><div class="ps-chg">รอดำเนินการ</div></div>
+              <div class="p-stat"><div class="ps-lbl">Reviewing</div><div class="ps-val" style="color:var(--sr-blue)">3</div><div class="ps-chg">กำลังตรวจสอบ</div></div>
+              <div class="p-stat"><div class="ps-lbl">Approved</div><div class="ps-val" style="color:var(--success)">8</div><div class="ps-chg" style="color:var(--success)">↑ 2 today</div></div>
+              <div class="p-stat"><div class="ps-lbl">Total Issued</div><div class="ps-val">247</div><div class="ps-chg">all time</div></div>
+            </div>
+            <!-- filter row -->
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:9px">
+              <span class="badge b-blue" style="padding:4px 9px;cursor:pointer">ทั้งหมด</span>
+              <span class="badge b-gray" style="padding:4px 9px;cursor:pointer">Pending</span>
+              <span class="badge b-gray" style="padding:4px 9px;cursor:pointer">Reviewing</span>
+              <div style="flex:1"></div>
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;height:26px;display:flex;align-items:center;padding:0 9px;font-size:10px;color:var(--muted);width:130px">🔍 Search…</div>
+            </div>
+            <!-- table -->
+            <div style="border:1px solid var(--border);border-radius:9px;overflow:hidden">
+              <table class="ptable">
+                <thead><tr>
+                  <th>Requester</th><th>Request ID</th><th>Card Type</th><th>Submitted</th><th>Status</th><th></th>
+                </tr></thead>
+                <tbody>
+                  <tr style="background:#F5F8FF">
+                    <td><div class="req-cell"><div class="req-av">SJ</div><div><div style="font-size:11px;font-weight:600">Somchai Jaidee</div><div style="font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace">3-1005-XXXXX-X</div></div></div></td>
+                    <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)">REQ-2026-0247</td>
+                    <td style="font-size:11px">Card Type A</td>
+                    <td style="font-size:10px;color:var(--muted)">09 Mar 11:01</td>
+                    <td><span class="badge b-orange">Pending</span></td>
+                    <td><button class="btn btn-blue btn-xs">Review →</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="req-cell"><div class="req-av">WP</div><div><div style="font-size:11px;font-weight:600">Wanida P.</div><div style="font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace">1-2303-XXXXX-X</div></div></div></td>
+                    <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)">REQ-2026-0246</td>
+                    <td style="font-size:11px">Card Type A</td>
+                    <td style="font-size:10px;color:var(--muted)">09 Mar 10:45</td>
+                    <td><span class="badge b-blue">Reviewing</span></td>
+                    <td><button class="btn btn-ghost btn-xs">View</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="req-cell"><div class="req-av">AT</div><div><div style="font-size:11px;font-weight:600">Anan T.</div><div style="font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace">5-0401-XXXXX-X</div></div></div></td>
+                    <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)">REQ-2026-0245</td>
+                    <td style="font-size:11px">Card Type B</td>
+                    <td style="font-size:10px;color:var(--muted)">08 Mar 16:22</td>
+                    <td><span class="badge b-green">Verified</span></td>
+                    <td><button class="btn btn-ghost btn-xs">History</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- flow connector -->
+  <div class="flow-connector" style="margin-top:24px">
+    <div class="flow-connector-line"></div>
+    <div class="flow-connector-lbl">Admin opens REQ-2026-0247 →</div>
+    <div class="flow-connector-line"></div>
+  </div>
+
+  <!-- D2: Request Detail -->
+  <div class="portal-wrap" style="width:100%">
+    <div class="portal-label">ISSUER WEB PORTAL · W2 — Request Detail</div>
+    <div class="portal">
+      <div class="portal-chrome">
+        <div class="pdot" style="background:#e84545"></div>
+        <div class="pdot" style="background:#f59e0b"></div>
+        <div class="pdot" style="background:#00c87a"></div>
+        <div class="purl">🔒 portal.sharering.com/issuer/requests/REQ-2026-0247</div>
+      </div>
+      <div style="height:3px;background:linear-gradient(90deg,var(--sr-navy),var(--sr-blue) 60%,var(--sr-lt))"></div>
+      <div class="portal-body" style="height:500px">
+        <div class="portal-sidebar">
+          <div class="pnav-brand">
+            <div class="brand-name">Issuer Portal</div>
+            <div class="brand-sub">ShareRing Platform</div>
+          </div>
+          <div class="pni on">📋 VC Requests <span class="badge b-orange" style="margin-left:auto">12</span></div>
+          <div class="pni">✅ Approved</div>
+          <div class="pni">❌ Rejected</div>
+          <div class="pni">🗂 Issued VCs</div>
+          <div style="padding:8px 14px 4px;font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;border-top:1px solid var(--border);margin-top:6px">CURRENT</div>
+          <div class="pni-sub on">● REQ-2026-0247</div>
+        </div>
+        <div class="portal-main" style="padding:14px 18px;overflow-y:auto">
+          <!-- breadcrumb + status -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div>
+              <div style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:2px">VC Requests › REQ-2026-0247</div>
+              <div style="font-size:14px;font-weight:700;color:var(--sr-navy)">Request Detail</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn btn-ghost btn-sm">← กลับ</button>
+              <span class="badge b-orange" style="padding:4px 10px">Pending</span>
+            </div>
+          </div>
+          <!-- 3-col layout -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 280px;gap:14px">
+            <!-- col 1: ID preview + info -->
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <!-- ID Card preview -->
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                <div style="padding:9px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-size:11px;font-weight:700;color:var(--sr-navy)">🪪 บัตรประชาชน (OCR)</span>
+                  <span style="font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace">ShareRing OCR</span>
+                </div>
+                <div style="padding:10px">
+                  <div class="id-card-preview">
+                    <div class="id-flag">บัตรประจำตัวประชาชน · Thai National ID <span>🇹🇭</span></div>
+                    <div class="id-name">Somchai Jaidee</div>
+                    <div class="id-name-th">สมชาย ใจดี</div>
+                    <div class="id-grid">
+                      <div><div class="id-fl">Date of Birth</div><div class="id-fv">15 Jan 1992</div></div>
+                      <div><div class="id-fl">Expiry</div><div class="id-fv">25 Jan 2032</div></div>
+                    </div>
+                    <div class="id-num">3 - 1005 - XXXXX - XX - X</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Primary info grid -->
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                <div style="padding:9px 12px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:11px;font-weight:700;color:var(--sr-navy)">📝 Primary Information</span>
+                </div>
+                <div style="padding:10px">
+                  <div class="pgrid">
+                    <div class="pcard"><div class="plabel">Full Name (EN)</div><div class="pval">Somchai Jaidee</div></div>
+                    <div class="pcard"><div class="plabel">ชื่อ-นามสกุล (TH)</div><div class="pval" style="font-size:11px">สมชาย ใจดี</div></div>
+                    <div class="pcard"><div class="plabel">Date of Birth</div><div class="pval">15 January 1992</div></div>
+                    <div class="pcard"><div class="plabel">ID Number</div><div class="pval" style="font-family:'IBM Plex Mono',monospace;font-size:10px">3-1005-XXXXX-XX-X</div></div>
+                  </div>
+                  <div class="pgrid" style="margin-bottom:0">
+                    <div class="pcard"><div class="plabel">Card Type</div><div class="pval">Issuer Card Type A</div></div>
+                    <div class="pcard"><div class="plabel">Submitted</div><div class="pval" style="font-size:11px">09 Mar 2026 · 11:01</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- col 2: Attachments -->
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                <div style="padding:9px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-size:11px;font-weight:700;color:var(--sr-navy)">📎 แนบไฟล์เอกสาร</span>
+                  <span style="font-size:9px;color:var(--muted)">ไม่บังคับ · ไม่ต้องต่อ API</span>
+                </div>
+                <div style="padding:10px">
+                  <!-- drop zone -->
+                  <div style="border:1.5px dashed var(--sr-blue);border-radius:9px;padding:14px;text-align:center;background:#F5F8FF;margin-bottom:8px">
+                    <div style="font-size:22px;margin-bottom:5px">📂</div>
+                    <div style="font-size:11px;font-weight:600;color:var(--sr-navy)">ลากไฟล์มาวางที่นี่</div>
+                    <div style="font-size:10px;color:var(--muted);margin-top:2px">PDF, JPG, PNG · max 10 MB</div>
+                    <button class="btn btn-blue btn-xs" style="margin-top:8px">เลือกไฟล์</button>
+                  </div>
+                  <!-- attached files -->
+                  <div class="pdoc-row">
+                    <span>📄</span>
+                    <span class="pdoc-name">Transcript_2024.pdf</span>
+                    <span class="badge b-blue">PDF · 3p</span>
+                    <span class="pdoc-date">14:22</span>
+                    <button class="btn btn-ghost btn-xs">✕</button>
+                  </div>
+                  <div class="pdoc-row">
+                    <span>🖼</span>
+                    <span class="pdoc-name">MemberCard_Template.jpg</span>
+                    <span class="badge b-gray">840 KB</span>
+                    <span class="pdoc-date">14:23</span>
+                    <button class="btn btn-ghost btn-xs">✕</button>
+                  </div>
+                </div>
+              </div>
+              <!-- Timeline -->
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                <div style="padding:9px 12px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:11px;font-weight:700;color:var(--sr-navy)">🕐 Timeline</span>
+                </div>
+                <div style="padding:12px" class="tl">
+                  <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-ttl">ส่งคำขอ</div><div class="tl-time">09 Mar · 11:01</div><div class="tl-desc">User ยืนยัน Consent</div></div></div>
+                  <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-ttl">ShareRing รับข้อมูล</div><div class="tl-time">09 Mar · 11:01</div><div class="tl-desc">OCR ประมวลผลสำเร็จ</div></div></div>
+                  <div class="tl-item"><div class="tl-dot active">●</div><div><div class="tl-ttl">Issuer ตรวจสอบ</div><div class="tl-time">09 Mar · 14:28</div><div class="tl-desc">Admin เปิดดูคำขอแล้ว</div></div></div>
+                  <div class="tl-item"><div class="tl-dot wait">○</div><div><div class="tl-ttl">ออก VC</div><div class="tl-time">รอดำเนินการ</div></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- col 3: Approve / Reject -->
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                <div style="padding:9px 12px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:11px;font-weight:700;color:var(--sr-navy)">⚖️ อนุมัติหรือปฏิเสธ</span>
+                </div>
+                <div style="padding:12px">
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:8px">เลือกสถานะสำหรับคำขอนี้</div>
+                  <div class="vr-row">
+                    <div class="vr-opt v sel" onclick="toggleVR(this,'v')">
+                      <div class="vr-opt-ico">✅</div>
+                      <div class="vr-opt-lbl" style="color:var(--success)">Verify</div>
+                      <div class="vr-opt-sub">อนุมัติ</div>
+                    </div>
+                    <div class="vr-opt r" onclick="toggleVR(this,'r')">
+                      <div class="vr-opt-ico">❌</div>
+                      <div class="vr-opt-lbl" style="color:#c0021b">Reject</div>
+                      <div class="vr-opt-sub">ปฏิเสธ</div>
+                    </div>
+                  </div>
+                  <textarea class="notes-ta" placeholder="หมายเหตุสำหรับผู้ขอ (ไม่บังคับ)…"></textarea>
+                  <button class="btn btn-blue" style="width:100%;margin-top:9px;font-size:12px" id="submit-btn">✅ ยืนยัน Verify & ออก VC</button>
+                </div>
+              </div>
+              <!-- Request meta -->
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                <div style="padding:9px 12px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:11px;font-weight:700;color:var(--sr-navy)">ℹ️ ข้อมูลคำขอ</span>
+                </div>
+                <div style="padding:10px 12px">
+                  <div class="meta-row"><span class="meta-l">Request ID</span><span class="meta-v" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--sr-blue)">REQ-2026-0247</span></div>
+                  <div class="meta-row"><span class="meta-l">Issuer</span><span class="meta-v">Issuer Name</span></div>
+                  <div class="meta-row"><span class="meta-l">Channel</span><span class="meta-v">ShareRing Portal</span></div>
+                  <div class="meta-row"><span class="meta-l">Wallet</span><span class="meta-v" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)">0x8f3a…d42e</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- flow connector -->
+  <div class="flow-connector" style="margin-top:24px">
+    <div class="flow-connector-line"></div>
+    <div class="flow-connector-lbl">Admin clicks Verify → VC issued to user wallet</div>
+    <div class="flow-connector-line"></div>
+  </div>
+
+  <!-- D3: Verified Success -->
+  <div class="portal-wrap" style="width:100%">
+    <div class="portal-label">ISSUER WEB PORTAL · W3 — Verified ✓ · VC Issued</div>
+    <div class="portal">
+      <div class="portal-chrome">
+        <div class="pdot" style="background:#e84545"></div>
+        <div class="pdot" style="background:#f59e0b"></div>
+        <div class="pdot" style="background:#00c87a"></div>
+        <div class="purl">🔒 portal.sharering.com/issuer/requests/REQ-2026-0247/success</div>
+      </div>
+      <div style="height:3px;background:linear-gradient(90deg,var(--sr-navy),var(--sr-blue) 60%,var(--sr-lt))"></div>
+      <div class="portal-body" style="height:360px">
+        <div class="portal-sidebar">
+          <div class="pnav-brand">
+            <div class="brand-name">Issuer Portal</div>
+            <div class="brand-sub">ShareRing Platform</div>
+          </div>
+          <div class="pni">📋 VC Requests <span class="badge b-gray" style="margin-left:auto">11</span></div>
+          <div class="pni on">✅ Approved</div>
+          <div class="pni">❌ Rejected</div>
+          <div class="pni">🗂 Issued VCs</div>
+          <div style="padding:8px 14px 4px;font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;border-top:1px solid var(--border);margin-top:6px">JUST NOW</div>
+          <div class="pni-sub on">● REQ-2026-0247</div>
+        </div>
+        <div class="portal-main">
+          <div style="display:flex;gap:20px;align-items:flex-start">
+            <!-- success state -->
+            <div style="flex:1;text-align:center;padding:20px 16px">
+              <div style="width:64px;height:64px;border-radius:50%;background:var(--success-bg);border:2px solid #a8dcc0;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:28px">✅</div>
+              <div style="font-size:18px;font-weight:700;color:var(--success);margin-bottom:5px">VC Issued Successfully!</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.6">ระบบส่ง VC กลับไปยัง ShareRing Wallet ของผู้ขอแล้ว<br>Push Notification ถูกส่งไปยังผู้ขอทันที</div>
+              <!-- detail box -->
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:13px 16px;text-align:left;margin-bottom:14px">
+                <div class="meta-row"><span class="meta-l">Issued To</span><span class="meta-v">Somchai Jaidee</span></div>
+                <div class="meta-row"><span class="meta-l">Card Type</span><span class="meta-v">Issuer Card Type A</span></div>
+                <div class="meta-row"><span class="meta-l">VC ID</span><span class="meta-v" style="font-family:'IBM Plex Mono',monospace;font-size:10px">vc:sr:iss:a8f3c2d9</span></div>
+                <div class="meta-row"><span class="meta-l">Member ID</span><span class="meta-v" style="font-family:'IBM Plex Mono',monospace">ISS-2026-0042</span></div>
+                <div class="meta-row"><span class="meta-l">Issued At</span><span class="meta-v">09 Mar 2026 · 14:30</span></div>
+                <div class="meta-row"><span class="meta-l">Attachments</span><span class="meta-v">2 files attached</span></div>
+                <div class="meta-row" style="border:none"><span class="meta-l">Notification</span><span class="meta-v" style="color:var(--success)">✓ Push sent · 14:30</span></div>
+              </div>
+              <!-- notify banner -->
+              <div style="background:linear-gradient(135deg,var(--sr-navy) 0%,var(--sr-blue) 100%);border-radius:12px;padding:13px 16px;display:flex;gap:12px;align-items:flex-start;color:#fff;text-align:left">
+                <span style="font-size:22px;flex-shrink:0">🔔</span>
+                <div>
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px">Push Notification ส่งแล้ว</div>
+                  <div style="font-size:10px;color:var(--sr-b100);line-height:1.45">"คำขอบัตร Issuer Card Type A ของคุณได้รับการอนุมัติแล้ว ดูบัตรใน ShareRing Wallet ได้เลย"</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+                <button class="btn btn-ghost btn-sm">← Review Next Request</button>
+                <button class="btn btn-blue btn-sm">📊 View Issued VCs →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end flow D -->
+
+
+<!-- ══ Summary Legend ══ -->
+<div class="summary-legend">
+  <div style="background:var(--sr-navy);padding:13px 18px;display:flex;align-items:center;gap:10px">
+    <div style="display:flex;align-items:center;gap:4px">
+      <span style="font-size:13px;font-weight:700;color:#fff">Share</span>
+      <span style="font-size:13px;font-weight:700;color:var(--sr-b100)">Ring</span>
+    </div>
+    <div style="flex:1;height:1px;background:rgba(255,255,255,.15)"></div>
+    <span style="font-size:11px;color:rgba(255,255,255,.6);font-family:'IBM Plex Mono',monospace">VC Issuance · User Journey Summary</span>
+  </div>
+  <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div style="font-size:11px;padding:9px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);display:flex;gap:8px;align-items:center">
+      <span style="width:22px;height:22px;border-radius:50%;background:var(--sr-blue);color:#fff;font-size:10px;font-family:'IBM Plex Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0">A</span>
+      <span style="color:var(--text2)">Me Modules · เลือก Issuer · Consent</span>
+    </div>
+    <div style="font-size:11px;padding:9px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);display:flex;gap:8px;align-items:center">
+      <span style="width:22px;height:22px;border-radius:50%;background:var(--sr-blue);color:#fff;font-size:10px;font-family:'IBM Plex Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0">B</span>
+      <span style="color:var(--text2)">ID Card Scan · ShareRing OCR · Confirm & Submit</span>
+    </div>
+    <div style="font-size:11px;padding:9px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);display:flex;gap:8px;align-items:center">
+      <span style="width:22px;height:22px;border-radius:50%;background:var(--sr-blue);color:#fff;font-size:10px;font-family:'IBM Plex Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0">C</span>
+      <span style="color:var(--text2)">Waiting for Issuer · Push Notification · VC in Wallet</span>
+    </div>
+    <div style="font-size:11px;padding:9px;background:var(--sr-light);border-radius:8px;border:1px solid #c0d0ee;display:flex;gap:8px;align-items:center">
+      <span style="width:22px;height:22px;border-radius:50%;background:var(--sr-lt);color:#fff;font-size:10px;font-family:'IBM Plex Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0">D</span>
+      <span style="color:var(--sr-navy);font-weight:500">Issuer Portal · Request List → Detail → Verify/Reject → VC Issued</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleVR(el, type) {
+  el.closest('.vr-row').querySelectorAll('.vr-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  const btn = document.getElementById('submit-btn');
+  if (btn) {
+    if (type === 'v') {
+      btn.textContent = '✅ ยืนยัน Verify & ออก VC';
+      btn.className = 'btn btn-blue';
+    } else {
+      btn.textContent = '❌ ยืนยันการ Reject';
+      btn.className = 'btn btn-red';
+      btn.style.background = '#FEE8EB';
+      btn.style.color = '#c0021b';
+      btn.style.border = '1.5px solid #f5bcc4';
+    }
+  }
+}
+</script>
+</body>
+</html>
